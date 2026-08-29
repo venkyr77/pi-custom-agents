@@ -3,12 +3,19 @@
 Pi Custom Agents is a Pi extension. It loads one custom agent when Pi starts.
 It reapplies the agent when Pi reloads or changes sessions.
 
-The extension reads agent files from the `agents` directory in the current
-project. The JSON file name is the agent name.
+The extension reads agent files from these directories:
+
+- `<project>/.pi/custom-agents`
+- `${XDG_CONFIG_HOME}/.pi/custom-agents`
+
+If `XDG_CONFIG_HOME` is not set, the extension uses
+`${HOME}/.config/.pi/custom-agents` for user agent files. A project agent file
+overrides a user agent file with the same name. The JSON file name is the agent
+name.
 
 ## Use
 
-Create an agent file such as `agents/reviewer.json`:
+Create an agent file such as `.pi/custom-agents/reviewer.json`:
 
 ```json
 {

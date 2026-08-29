@@ -14,7 +14,14 @@ import type {
   SessionStartEvent,
   ToolInfo,
 } from "@earendil-works/pi-coding-agent";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import type { AgentSpec } from "./agent-spec.js";
 import customAgentsExtension from "./index.js";
@@ -223,7 +230,7 @@ function buildSystemPrompt(
 }
 
 function writeAgentSpec(name: string, spec: AgentSpec): void {
-  const agentsDirectory: string = join(cwd, "agents");
+  const agentsDirectory: string = join(cwd, ".pi", "custom-agents");
   mkdirSync(agentsDirectory, { recursive: true });
   writeFileSync(
     join(agentsDirectory, `${name}.json`),
@@ -243,9 +250,12 @@ function writeSkill(path: string): string {
 
 beforeEach((): void => {
   cwd = mkdtempSync(join(tmpdir(), "pi-custom-agents-extension-"));
+  vi.stubEnv("HOME", join(cwd, "home"));
+  vi.stubEnv("XDG_CONFIG_HOME", join(cwd, "xdg"));
 });
 
 afterEach((): void => {
+  vi.unstubAllEnvs();
   rmSync(cwd, { force: true, recursive: true });
 });
 
