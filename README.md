@@ -30,6 +30,20 @@ Create an agent file such as `.pi/custom-agents/reviewer.json`:
 }
 ```
 
+### Install from GitHub
+
+Install the extension as a Pi package:
+
+```bash
+pi install git:github.com/venkyr77/pi-custom-agents
+```
+
+Start Pi with an agent:
+
+```bash
+pi --agent reviewer
+```
+
 ### With Nix
 
 Build the extension:
@@ -46,11 +60,11 @@ pi --extension ./result/index.js --agent reviewer
 
 ### Without Nix
 
-Install Node.js 22 and pnpm. Install the dependencies and build the extension:
+Install Node.js 22 and npm. Install the dependencies and build the extension:
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm build
+npm ci
+npm run build
 ```
 
 Start Pi from the project root:

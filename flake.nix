@@ -31,17 +31,12 @@
       ];
 
       perSystem = { pkgs, ... }: {
-        packages.default = pkgs.stdenv.mkDerivation (finalAttrs: {
-          buildPhase = ''
-            runHook preBuild
-            pnpm build
-            runHook postBuild
-          '';
+        packages.default = pkgs.buildNpmPackage {
           checkPhase = ''
             runHook preCheck
-            pnpm lint
-            pnpm check
-            pnpm test
+            npm run lint
+            npm run check
+            npm test
             runHook postCheck
           '';
           doCheck = true;
@@ -51,20 +46,13 @@
             cp -r dist $out
             runHook postInstall
           '';
-          nativeBuildInputs = [
-            pkgs.nodejs_24
-            pkgs.pnpm
-            pkgs.pnpmConfigHook
-          ];
+          nodejs = pkgs.nodejs_24;
+          npmDepsFetcherVersion = 2;
+          npmDepsHash = "sha256-hp6jiOSOxVTXI0dkwK1kxzpph76rXHp/a+tZtNabk2E=";
           pname = "pi-custom-agents";
-          pnpmDeps = pkgs.fetchPnpmDeps {
-            fetcherVersion = 4;
-            hash = "sha256-06gdmnBvn/Kk31UHJpdF3lgGZXPf3RMEn4DuNp9gbZI=";
-            inherit (finalAttrs) pname src version;
-          };
           src = ./.;
           version = "0.1.0";
-        });
+        };
       };
 
     };

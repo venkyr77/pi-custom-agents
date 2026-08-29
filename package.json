@@ -4,19 +4,24 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "pnpm clean && tsc -p tsconfig.build.json && esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --sourcemap --external:@earendil-works/pi-coding-agent --outfile=dist/index.js",
+    "build": "npm run clean && tsc -p tsconfig.build.json && esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --sourcemap --external:@earendil-works/pi-coding-agent --outfile=dist/index.js",
     "check": "tsc --noEmit",
     "clean": "rm -rf dist",
     "lint": "eslint \"src/**/*.ts\"",
     "lint:fix": "eslint \"src/**/*.ts\" --fix",
     "test": "vitest run --coverage"
   },
+  "keywords": [
+    "pi-package"
+  ],
   "files": [
-    "dist"
+    "src/agent-spec.ts",
+    "src/index.ts",
+    "src/spec-parser.ts"
   ],
   "pi": {
     "extensions": [
-      "./dist/index.js"
+      "./src/index.ts"
     ]
   },
   "peerDependencies": {
