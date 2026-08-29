@@ -78,7 +78,7 @@ interface UnsetFlagCase {
   value: boolean | string | undefined;
 }
 
-const nonStartupReasons: Array<SessionStartEvent["reason"]> = [
+const reinitializationReasons: Array<SessionStartEvent["reason"]> = [
   "reload",
   "new",
   "resume",
@@ -264,14 +264,17 @@ describe("customAgentsExtension", (): void => {
     ]);
   });
 
-  for (const reason of nonStartupReasons) {
-    it(`does not initialize during ${reason}`, async (): Promise<void> => {
+  for (const reason of reinitializationReasons) {
+    it(`reinitializes during ${reason}`, async (): Promise<void> => {
       writeAgentSpec("reviewer", { prompt: "Review carefully" });
       const harness: ExtensionHarness = createHarness("reviewer");
 
       await startExtension(harness, reason);
 
-      expect(buildSystemPrompt(harness)).toBeUndefined();
+      expect(buildSystemPrompt(harness)).toEqual({
+        systemPrompt:
+          "Base prompt\n\n# Agent Instructions\n\nReview carefully",
+      });
     });
   }
 
@@ -305,7 +308,7 @@ describe("customAgentsExtension", (): void => {
     },
   );
 
-  it("contributes relative and absolute skill files during startup", async (): Promise<void> => {
+  it("reapplies skill files during reload", async (): Promise<void> => {
     const relativeSkillPath: string = "skills/review/SKILL.md";
     const relativeSkill: string = writeSkill(relativeSkillPath);
     const absoluteSkill: string = writeSkill("shared/security/SKILL.md");
@@ -315,12 +318,14 @@ describe("customAgentsExtension", (): void => {
     });
     const harness: ExtensionHarness = createHarness("reviewer");
 
-    await startExtension(harness);
+    await startExtension(harness, "reload");
 
     expect(discoverResources(harness)).toEqual({
       skillPaths: [relativeSkill, absoluteSkill],
     });
-    expect(discoverResources(harness, "reload")).toBeUndefined();
+    expect(discoverResources(harness, "reload")).toEqual({
+      skillPaths: [relativeSkill, absoluteSkill],
+    });
   });
 
   it("adds no skills for an empty selection", async (): Promise<void> => {
@@ -401,7 +406,7 @@ describe("customAgentsExtension", (): void => {
   });
 
   it(
-    "activates the model before applying tools and thinking level",
+    "reapplies the model before tools and thinking level during reload",
     async (): Promise<void> => {
       writeAgentSpec("reviewer", {
         model: {
@@ -420,7 +425,7 @@ describe("customAgentsExtension", (): void => {
         availableToolNames: ["read"],
       });
 
-      await startExtension(harness);
+      await startExtension(harness, "reload");
 
       expect(harness.modelSelections).toEqual([
         { id: "anthropic/claude-sonnet-4", provider: "openrouter" },

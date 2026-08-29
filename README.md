@@ -1,6 +1,7 @@
 # Pi Custom Agents
 
 Pi Custom Agents is a Pi extension. It loads one custom agent when Pi starts.
+It reapplies the agent when Pi reloads or changes sessions.
 
 The extension reads agent files from the `agents` directory in the current
 project. The JSON file name is the agent name.

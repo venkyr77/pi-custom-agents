@@ -16,12 +16,6 @@ type RegisteredModel = NonNullable<
   ReturnType<ExtensionContext["modelRegistry"]["find"]>
 >;
 
-interface AgentResourcesDiscoverEvent {
-  cwd: string;
-  reason: "startup" | "reload";
-  type: "resources_discover";
-}
-
 interface AgentResourcesDiscoverResult {
   skillPaths: string[];
 }
@@ -41,10 +35,6 @@ export default function customAgentsExtension(pi: ExtensionAPI): void {
       event: SessionStartEvent,
       ctx: ExtensionContext,
     ): Promise<void> => {
-      if (event.reason !== "startup") {
-        return;
-      }
-
       const requestedAgent: boolean | string | undefined = pi.getFlag("agent");
 
       if (typeof requestedAgent !== "string" || requestedAgent.length === 0) {
@@ -137,13 +127,8 @@ export default function customAgentsExtension(pi: ExtensionAPI): void {
 
   pi.on(
     "resources_discover",
-    (
-      event: AgentResourcesDiscoverEvent,
-    ): AgentResourcesDiscoverResult | undefined => {
-      if (
-        event.reason !== "startup" ||
-        agentSkillPaths.length === 0
-      ) {
+    (): AgentResourcesDiscoverResult | undefined => {
+      if (agentSkillPaths.length === 0) {
         return undefined;
       }
 
